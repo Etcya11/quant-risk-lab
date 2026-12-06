@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.cache/
+.pytest_cache/
+reports/*
+!reports/nifty_synthetic/
+*.egg-info/
+.venv/

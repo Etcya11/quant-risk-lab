@@ -1,0 +1,49 @@
+# US equities: S&P 500 ETF backtest + 6-stock portfolio (the original AAPL setup, extended)
+name: us
+seed: 42
+
+data:
+  start: "2015-01-01"
+  end: null
+  synthetic: false
+
+backtest:
+  target: "SPY"
+  window: 1000
+  refit_every: 21
+  levels: [0.95, 0.99]
+  include_portfolio: true
+  models: [GBM, HS, EWMA, GARCH-N, GARCH-t, GJR-GARCH-t, FHS, EVT]
+  periods:
+    "Volmageddon (Feb 2018)": ["2018-02-01", "2018-03-31"]
+    "COVID crash (Feb-May 2020)": ["2020-02-01", "2020-05-31"]
+    "2022 bear market": ["2022-01-01", "2022-10-31"]
+    "Tariff shock (Apr 2025)": ["2025-03-15", "2025-05-15"]
+
+simulation:
+  target: "AAPL"
+  horizon: 252
+  n_sims: 10000
+  fit_window: 1000
+  level: 0.95
+  loss_threshold: 0.10
+  models: [GBM, HS, GARCH-t, GJR-GARCH-t, FHS, EVT]
+
+portfolio:
+  weights: {AAPL: 0.2, MSFT: 0.2, NVDA: 0.15, JPM: 0.15, XOM: 0.15, JNJ: 0.15}
+  window: 1000
+  level: 0.99
+  mc_horizons: [1, 10]
+  n_sims: 20000
+
+stress:
+  scenarios:
+    "Volmageddon (Feb 2018)": ["2018-01-26", "2018-02-08"]
+    "Q4 2018 sell-off": ["2018-09-20", "2018-12-24"]
+    "COVID crash (Feb-Mar 2020)": ["2020-02-19", "2020-03-23"]
+    "2022 bear market": ["2022-01-03", "2022-10-12"]
+    "Tariff shock (Apr 2025)": ["2025-04-02", "2025-04-08"]
+  shocks:
+    "Broad market -10%": {"*": -0.10}
+    "Tech -25%": {"AAPL": -0.25, "MSFT": -0.25, "NVDA": -0.35}
+    "Oil collapse": {"XOM": -0.30}

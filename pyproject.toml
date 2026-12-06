@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantrisk"
+version = "1.0.0"
+description = "Market-risk engine: VaR/ES models, rolling backtests, portfolio risk and stress testing"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Aditya Sharma"}]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "matplotlib>=3.7",
+                "pyyaml>=6.0", "yfinance>=0.2.40"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.40", "altair>=5.0"]
+dev = ["pytest>=7.0", "arch>=6.0"]
+
+[project.scripts]
+quantrisk = "quantrisk.cli:main"
+
+[tool.setuptools]
+packages = ["quantrisk"]
