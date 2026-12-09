@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Market-risk engine: VaR/ES models, rolling backtests, portfolio risk and stress testing"
 readme = "README.md"
 license = {text = "MIT"}
-authors = [{name = "Aditya Sharma"}]
+authors = [{name = "Parth Agarwal"}]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "matplotlib>=3.7",
                 "pyyaml>=6.0", "yfinance>=0.2.40"]
