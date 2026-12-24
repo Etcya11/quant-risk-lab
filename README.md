@@ -1,14 +1,12 @@
-# 
-
 # Quant Risk Lab
 
 **A market-risk engine that forecasts Value-at-Risk and Expected Shortfall with eight models, then proves which ones work using rolling out-of-sample backtests and formal statistical tests.**
 
 Built for Indian equities (NIFTY 50 and a 7-stock portfolio) with a US preset included. Everything runs from one YAML config and produces a self-contained HTML report, CSV tables and an interactive Streamlit dashboard.
 
-!\[Backtest panels](docs/img/backtest\_panels\_99.png)
+![Backtest panels](docs/img/backtest_panels_99.png)
 
-\---
+---
 
 ## Why this project
 
@@ -30,7 +28,7 @@ Most Monte Carlo stock projects simulate prices and stop there. A risk model is 
 |`GARCH-t`|GARCH(1,1)|conditional|Student-t|
 |`GJR-GARCH-t`|GJR-GARCH(1,1), leverage effect|asymmetric|Student-t|
 |`FHS`|Filtered historical simulation|GJR-GARCH|bootstrapped residuals|
-|`EVT`|Conditional EVT (McNeil \& Frey 2000)|GJR-GARCH|empirical body + GPD tail|
+|`EVT`|Conditional EVT (McNeil & Frey 2000)|GJR-GARCH|empirical body + GPD tail|
 
 All models share one interface: `fit()`, `forecast()` (next-day VaR/ES) and `simulate()` (multi-day paths), so adding a model is one class.
 
@@ -42,11 +40,9 @@ All models share one interface: `fit()`, `forecast()` (next-day VaR/ES) and `sim
 |Christoffersen independence|Do exceptions cluster in time?|
 |Christoffersen conditional coverage|Both of the above, jointly|
 |Basel traffic light|Green / yellow / red zone from the binomial distribution|
-|Acerbi-Szekely Z2|Is ES large enough? (0 if correct, above \~0.7 means too small)|
+|Acerbi-Szekely Z2|Is ES large enough? (0 if correct, above ~0.7 means too small)|
 |McNeil-Frey|Do losses beyond VaR exceed the ES forecast on average?|
 |FZ0 loss|Which model gives the best joint VaR/ES forecast? (lower is better)|
-
-## Sample results
 
 ## Results: NIFTY 50, 2019 to 2026
 
@@ -89,8 +85,8 @@ What this shows:
 
 |||
 |-|-|
-|!\[](docs/img/exceptions\_99.png)|!\[](docs/img/component\_risk.png)|
-|!\[](docs/img/fan\_chart.png)|!\[](docs/img/dcc\_correlation.png)|
+|![](docs/img/exceptions_99.png)|![](docs/img/component_risk.png)|
+|![](docs/img/fan_chart.png)|![](docs/img/dcc_correlation.png)|
 
 ## Quick start
 
@@ -109,22 +105,22 @@ python -m quantrisk run --config configs/nifty.yaml --synthetic --fast
 python -m quantrisk backtest --config configs/us.yaml
 
 # Interactive dashboard
-streamlit run app/streamlit\_app.py
+streamlit run app/streamlit_app.py
 
-# Tests (23 tests, \~6 s)
+# Tests (23 tests, ~6 s)
 pytest
 ```
 
 ## Using it as a library
 
 ```python
-from quantrisk.data import load\_prices, log\_returns
-from quantrisk.models import model\_zoo
-from quantrisk.backtest import rolling\_forecasts, backtest\_summary
+from quantrisk.data import load_prices, log_returns
+from quantrisk.models import model_zoo
+from quantrisk.backtest import rolling_forecasts, backtest_summary
 
-r = log\_returns(load\_prices("^NSEI", "2015-01-01"))\["^NSEI"]
-fc = rolling\_forecasts(r, model\_zoo(\["GBM", "GJR-GARCH-t", "EVT"]), window=1000)
-print(backtest\_summary(fc, r))
+r = log_returns(load_prices("^NSEI", "2015-01-01"))["^NSEI"]
+fc = rolling_forecasts(r, model_zoo(["GBM", "GJR-GARCH-t", "EVT"]), window=1000)
+print(backtest_summary(fc, r))
 ```
 
 ## Project structure
@@ -143,7 +139,7 @@ quant-risk-lab/
 │   ├── pipeline.py      end-to-end run used by CLI and dashboard
 │   ├── data.py          Yahoo Finance loader with cache, synthetic market
 │   └── cli.py           python -m quantrisk ...
-├── app/streamlit\_app.py interactive dashboard
+├── app/streamlit_app.py interactive dashboard
 ├── configs/             nifty.yaml, us.yaml
 ├── tests/               pytest suite incl. validation against the arch library
 ├── docs/METHODOLOGY.md  maths, design decisions, limitations
@@ -152,9 +148,9 @@ quant-risk-lab/
 
 ## Engineering notes
 
-* **Speed.** The GARCH variance recursion runs through `scipy.signal.lfilter`, so a likelihood evaluation is a C loop. One GJR-GARCH-t fit on 1,000 days takes about 0.06 s, and the full 8-model rolling backtest over \~1,940 days runs in under a minute.
+* **Speed.** The GARCH variance recursion runs through `scipy.signal.lfilter`, so a likelihood evaluation is a C loop. One GJR-GARCH-t fit on 1,000 days takes about 0.06 s, and the full 8-model rolling backtest over ~1,940 days runs in under a minute.
 * **Validation.** Parameter estimates match `arch` to about 0.01; Student-t ES is checked against numerical integration; EVT tail quantiles are checked against a known t distribution; the coverage tests are checked against closed-form values and Basel zone boundaries.
-* **Bug fixed from the original prototype.** The first version started GARCH simulations from today's variance h\[T] and ignored today's shock. The correct one-step forecast is `h\[T+1] = omega + (alpha + gamma \* 1{eps<0}) \* eps\[T]^2 + beta \* h\[T]`, which has its own regression test.
+* **Bug fixed from the original prototype.** The first version started GARCH simulations from today's variance h[T] and ignored today's shock. The correct one-step forecast is `h[T+1] = omega + (alpha + gamma * 1{eps<0}) * eps[T]^2 + beta * h[T]`, which has its own regression test.
 * **No look-ahead.** Each forecast for day t uses only returns up to t-1; a test checks the first forecast date.
 
 See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) for the maths and design choices.
@@ -166,4 +162,3 @@ Educational risk-modelling project. Model outputs are scenario distributions, no
 ## License
 
 MIT
-
